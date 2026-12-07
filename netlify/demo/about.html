@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>How it works · JYSK Role-play</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#eef2f8;--surface:#fff;--fg:#13244a;--muted:#56658a;--line:#d3dbea;--accent:#1e4b97;--soft:#e1e9f7;--fac:#127a5a;--fac-soft:#dcf3ea;--buyer:#c46a00;--buyer-soft:#fdf0dc;
+  --f-display:"Unbounded","Onest",system-ui,sans-serif;--f-body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--surface:#172036;--fg:#e8ecf6;--muted:#9aa6c2;--line:#2a3653;--accent:#7fa6f0;--soft:#1f2c4f;--fac:#4fcf9f;--fac-soft:#123a2e;--buyer:#f0a547;--buyer-soft:#3a2a14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--surface:#172036;--fg:#e8ecf6;--muted:#9aa6c2;--line:#2a3653;--accent:#7fa6f0;--soft:#1f2c4f;--fac:#4fcf9f;--fac-soft:#123a2e;--buyer:#f0a547;--buyer-soft:#3a2a14;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
+.hero{background:linear-gradient(160deg,#2d5f9c,#16336b);color:#fff;padding:40px 0 34px}
+.hero .wrap{padding-bottom:0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,6vw,38px);line-height:1.15;margin:8px 0 12px;text-wrap:balance}
+.hero p{margin:0;font-size:17px;max-width:600px;opacity:.92}
+.back{display:inline-block;margin-top:18px;color:#fff;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-22px 0 8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;box-shadow:0 6px 18px rgba(10,25,60,.08)}
+.stat b{display:block;font-family:var(--f-display);font-size:24px;color:var(--accent);line-height:1.2}
+.stat span{font-size:13px;color:var(--muted)}
+h2{font-family:var(--f-display);font-weight:700;font-size:21px;margin:40px 0 12px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 12px}
+.lead{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cols .card p:last-child{margin:0}
+.before{border-left:4px solid var(--buyer)}
+.after{border-left:4px solid var(--fac)}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+ol.steps li::before{content:counter(s);flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 15px var(--f-display)}
+[data-theme="dark"] ol.steps li::before{color:#0e1424}
+ol.steps p{margin:0;color:var(--muted);font-size:15px}
+.flow{display:flex;flex-direction:column;gap:0;align-items:stretch}
+.node{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.node b{display:block}
+.node span{font-size:14px;color:var(--muted)}
+.node.app{border-color:var(--accent);background:var(--soft)}
+.node.data{border-color:var(--fac);background:var(--fac-soft)}
+.node.rss{border-color:var(--buyer);background:var(--buyer-soft)}
+.arrow{text-align:center;color:var(--muted);font-size:13px;padding:4px 0;line-height:1.3}
+.arrow::before{content:"↕";display:block;font-size:18px;color:var(--accent)}
+.arrow.down::before{content:"↓"}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tool .ic{font-size:24px;line-height:1}
+.tool p{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+ul.ticks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+ul.ticks li{padding-left:28px;position:relative}
+ul.ticks li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--fac-soft);color:var(--fac);font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:3px}
+.demo{background:var(--soft);border:2px dashed var(--accent);border-radius:14px;padding:16px 18px}
+.demo p:last-child{margin:0}
+.tag{display:inline-block;font:700 11px var(--f-body);letter-spacing:.06em;padding:2px 7px;border-radius:6px;vertical-align:1px}
+.tag.en{background:var(--accent);color:#fff}
+.tag.ua{background:#ffd500;color:#13244a}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:12px 18px;margin-top:4px}
+[data-theme="dark"] .btn{color:#0e1424}
+/* значок і панель Netlify не показуємо */
+html>:not(head):not(body),body>:not(header):not(main):not(script):not(style){display:none!important}
+footer{margin-top:44px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.cols,.tools,.side{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">JYSK Ukraine · Role-play app</span>
+  <h1>How the Role-play app works</h1>
+  <p>A phone app that makes preparing and running quality role-plays in the store much simpler, and builds the reporting automatically. Choosing a game, secret roles, a timer, evaluating the sales conversation across the 5 sales steps and feedback based on 8 criteria: all on one phone, with no paper.</p>
+  <a class="back" href="./">← Back to the app</a>
+</div></header>
+
+<main class="wrap">
+  <div class="stats">
+    <div class="stat"><b>10</b><span>training topics</span></div>
+    <div class="stat"><b>97</b><span>role-play games</span></div>
+    <div class="stat"><b>8</b><span>evaluation criteria</span></div>
+    <div class="stat"><b>2</b><span>role-plays per employee a month</span></div>
+  </div>
+
+  <h2>Why we built it</h2>
+  <p class="lead">Role-plays have long been part of store life at JYSK Ukraine. In financial year 2027 we set a clear goal: role-plays in every store and with every employee, no exceptions. The target is 2 role-plays per employee every month, each one followed by quality feedback.</p>
+  <div class="card before" style="margin-bottom:12px"><h3>The challenge</h3><p>We could not know for sure whether role-plays were actually happening, when and with whom, or how well they were run. There were no statistics: not by store, not by employee, not by evaluation criteria.</p></div>
+  <p class="lead" style="margin-bottom:12px"><b style="color:var(--fg)">Our answer: two tools that work together.</b></p>
+  <div class="cols">
+    <div class="card after"><h3>📱 For store teams: the app</h3><p>Easy and fun: open it and play. Nothing to search for, print or type in by hand, and no paper. The game, the roles, the timer, the evaluation and the feedback are all on one phone.</p></div>
+    <div class="card after"><h3>🖥️ For the office and district managers: the data</h3><p>Every game lands in the national table automatically, and the results dashboard shows:</p>
+      <ul class="ticks" style="margin-top:8px">
+        <li>that role-plays really take place, when and in which store;</li>
+        <li>who has played and received feedback, and who has not yet;</li>
+        <li>each store's focus areas across the 8 criteria.</li>
+      </ul>
+      <p style="margin-top:10px">This is what we base our next actions on.</p></div>
+  </div>
+  <p class="lead" style="margin-top:12px">Together they help us not only to count role-plays, but to improve their quality and the feedback month after month.</p>
+
+  <h2>How a session runs</h2>
+  <ol class="steps">
+    <li><div><h3>Sign in</h3><p>The store enters its number. A 4-digit code goes to the store's own mailbox, so only store staff can sign in. The phone remembers the store for 30 days.</p></div></li>
+    <li><div><h3>Facilitator</h3><p>The person running the session picks their name from the store's staff list (or types it if they are new).</p></div></li>
+    <li><div><h3>Topic and game</h3><p>10 topics, 97 games. Games already played in this store are green, and each topic shows its progress.</p></div></li>
+    <li><div><h3>Who plays</h3><p>Choose the sales assistant and the customer. The app shows who has not yet played the sales assistant role this month, so everyone gets practice.</p></div></li>
+    <li><div><h3>Secret role</h3><p>The phone goes to the customer, who reads a hidden role with real needs and objections. The sales assistant does not see it.</p></div></li>
+    <li><div><h3>Start</h3><p>The app shows today's campaign greeting (it changes with the promotion dates) and starts a timer in the corner.</p></div></li>
+    <li><div><h3>Evaluate during the game</h3><p>The facilitator taps each of the 8 criteria (5 sales steps + 3 additional focus areas) the sales assistant met.</p></div></li>
+    <li><div><h3>Send and give feedback</h3><p>One tap sends the result. A 5-minute feedback timer starts, and every missed criterion offers 5 coaching questions to guide the conversation.</p></div></li>
+  </ol>
+
+  <h2>What is under the hood</h2>
+  <p class="lead">No servers to maintain and no special software in the stores. The app is a single web page; the data lives in Google Sheets.</p>
+  <div class="flow">
+    <div class="node app"><b>📱 The app on the store's phone</b><span>A web page hosted on Netlify. Opens from a link or a QR code, can be added to the home screen, works on any phone.</span></div>
+    <div class="arrow">requests over the internet</div>
+    <div class="node"><b>⚙️ Google Apps Script</b><span>A small program attached to the Google Sheet. It sends sign-in codes, gives the app its games and staff lists, and writes the results.</span></div>
+    <div class="arrow">reads and writes</div>
+    <div class="side">
+      <div class="node data"><b>📊 "Role-play" workbook</b><span>Games, evaluation criteria, staff, promotions, detailed results.</span></div>
+      <div class="node data"><b>🗂️ National survey table</b><span>One row per evaluation: date, sales assistant, feedback giver, store, 8 criteria.</span></div>
+    </div>
+    <div class="arrow down">monthly data through a secure link</div>
+    <div class="node rss"><b>🖥️ Results dashboard</b><span>Shows which staff received feedback and who has not yet, role-play progress by store, and pass rates for each criterion.</span></div>
+  </div>
+
+  <h2>How the data stays up to date</h2>
+  <div class="cols">
+    <div class="card"><h3>Staff lists, every month</h3><p>Accounting provides the current staff list as an Excel file. It is pasted as it is into the "Import" sheet and updated with one menu click. The script skips people on parental leave, shortens names and removes duplicates.</p></div>
+    <div class="card"><h3>Games and promotions</h3><p>Game texts and campaign greetings are edited directly in Google Sheets. Changes appear in the app within 5 minutes, without touching any code.</p></div>
+    <div class="card"><h3>Results</h3><p>Every evaluation is written automatically to the national survey table and to a detailed log (game, customer, minutes planned and actual).</p></div>
+    <div class="card"><h3>No internet? No problem</h3><p>If the store's connection drops, the result is kept on the phone and sent automatically the next time the app opens.</p></div>
+  </div>
+
+  <h2>Security and privacy</h2>
+  <p class="lead">Employee data was the first thing we designed around. The app follows one rule: every person and every phone sees only what they need for their job, and nothing more.</p>
+  <div class="cols">
+    <div class="card"><h3>🔐 Store sign-in</h3><p>A phone gets access to a store only after a 4-digit code is entered. The code goes to the store's official JYSK mailbox, which the server builds itself: it cannot be redirected from a phone. Codes expire after 10 minutes, five wrong attempts block sign-in for 15 minutes, and the number of codes per store per day is limited.</p></div>
+    <div class="card"><h3>🧾 Names only after sign-in</h3><p>The page that opens on the phone contains no employee names at all. The server sends the staff list only after a successful sign-in, and only for that one store. One store can never see another store's people.</p></div>
+    <div class="card"><h3>🛡️ Every request is checked</h3><p>After sign-in the phone holds a random 64-character key that is valid for 30 days. The server checks it on every request: loading staff, played games, statistics and sending results. Without a valid key the server answers with nothing.</p></div>
+    <div class="card"><h3>📊 Where the data lives</h3><p>The app's data lives in Google Sheets that are not public and have restricted access: nobody can open them by link. The dashboard keeps its monthly copy in its own closed database. Every connection (phone, Netlify, Google, dashboard) goes over encrypted HTTPS.</p></div>
+    <div class="card"><h3>🖥️ Dashboard access</h3><p>District managers sign in to the dashboard with a personal email and password. Passwords are stored only as an irreversible hash. Each person's access can be removed in one click, and every visit is recorded in an activity log.</p></div>
+    <div class="card"><h3>🚨 Emergency switch</h3><p>If anything looks wrong, sign-in can be switched off, the dashboard access key changed or any user removed within a minute, without touching the stores' phones.</p></div>
+  </div>
+
+  <h2>How this demo protects real data</h2>
+  <ul class="ticks card">
+    <li>In the app you work in a made-up store (J999) with made-up staff. Nothing you send reaches the real report or the real staff list.</li>
+    <li>The results dashboard shows real Ukrainian data, so it opens only for JYSK corporate email addresses that have just been confirmed with a code.</li>
+    <li>The "Dashboard" button creates a one-time pass that works once and expires after 2 minutes. A forwarded link opens nothing.</li>
+    <li>As a guest you see only the Sales &amp; Service page. Other reports, admin pages, chats and Excel downloads are closed.</li>
+    <li>Employee names are shortened to surname and initial (for example, "Shevchenko T.") before the page is even sent to your browser.</li>
+    <li>Every guest visit is logged with the email address and time.</li>
+  </ul>
+
+  <h2>Tools we used</h2>
+  <div class="tools">
+    <div class="tool"><span class="ic">📊</span><h3>Google Sheets</h3><p>The "database": easy for anyone in the team to read and edit.</p></div>
+    <div class="tool"><span class="ic">⚙️</span><h3>Google Apps Script</h3><p>The backend: codes, data for the app, writing results. Free with a Google account.</p></div>
+    <div class="tool"><span class="ic">🌐</span><h3>Netlify</h3><p>Hosting for the web page, with a short link and a QR code for the stores.</p></div>
+    <div class="tool"><span class="ic">✉️</span><h3>Gmail</h3><p>Sends the 4-digit sign-in codes.</p></div>
+    <div class="tool"><span class="ic">📱</span><h3>One HTML file</h3><p>No app store, no installation, no frameworks. Sounds, vibration and timers work right in the phone's browser.</p></div>
+    <div class="tool"><span class="ic">🤖</span><h3>Claude (AI by Anthropic)</h3><p>The coding assistant. We described the store process and the requirements; Claude wrote and tested the code.</p></div>
+  </div>
+
+  <h2>Who made it</h2>
+  <div class="card">
+    <p>The app was created inside JYSK Ukraine by people who know role-plays from the shop floor. The game texts come word for word from the official JYSK role-play files. It was piloted in one store first and then rolled out to the stores across Ukraine in November 2026.</p>
+    <p>The total running cost is close to zero: Google tools are free, and Netlify hosting runs on a free or small monthly plan.</p>
+  </div>
+
+  <h2>About this demo</h2>
+  <div class="demo">
+    <p>You are using a separate copy made for JYSK colleagues:</p>
+    <ul class="ticks">
+      <li>You sign in with your own email instead of a store mailbox. With a JYSK email you also get the "Dashboard" button.</li>
+      <li>The store J999 and its staff are made up. You can type your own name too.</li>
+      <li>Two topics are translated <span class="tag en">EN</span>. The other eight keep the original Ukrainian text <span class="tag ua">UA</span>, so you can see the full range.</li>
+      <li>Your results go to a separate demo sheet, not to the real report.</li>
+    </ul>
+    <p style="margin-top:14px"><a class="btn" href="./">▶ Open the app</a></p>
+  </div>
+
+  <footer>JYSK Ukraine · Role-play app · Demo for JYSK colleagues</footer>
+</main>
+</body>
+</html>

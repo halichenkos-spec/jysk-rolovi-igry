@@ -1,0 +1,14 @@
+const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
+const { load } = require('./gasmock'); const g = load('../apps-script/Code.gs', () => {}); g.setupTest();
+const API = 'https://script.google.com/macros/s/AKfycbyaNBWnyb_P_KXaA_rJA7BuW8qKRoNde93C3UiVlNVfCnCXKhLUIASV5FdKAn7zW0uI/exec';
+(async () => { const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['Pixel 7'] }); const p = await ctx.newPage();
+  await ctx.route('https://demo.test/**', r => { const f = path.join('../dist/demo', new URL(r.request().url()).pathname.replace(/^\/$/, '/index.html')); r.fulfill(fs.existsSync(f) ? { path: f } : { status: 404, body: '' }); });
+  await ctx.route(API, r => { const q = JSON.parse(r.request().postData()); r.fulfill({ contentType: 'application/json', body: JSON.stringify(g.call(q.fn, q.args)) }); });
+  const badge = () => { const mk = (parent) => { const h = document.createElement('netlify-badge'); h.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:99999;display:block;background:#111;color:#fff;padding:12px'; const sh = h.attachShadow({ mode: 'closed' }); sh.innerHTML = '<span>Powered by Netlify</span>'; parent.appendChild(h); return h; };
+    return [mk(document.body), mk(document.documentElement)].map(h => getComputedStyle(h).display); };
+  await p.goto('https://demo.test/'); await p.waitForSelector('#p_email');
+  await p.fill('#p_email', 'ruk@jysk.com'); await p.click('#sendCodeBtn'); await p.waitForSelector('#p_code');
+  await p.fill('#p_code', g.__mails.at(-1).subject.match(/code: (\d{4})/)[1]); await p.waitForSelector('[data-dash]'); await p.waitForTimeout(1200);
+  console.log('badge display (body, html):', await p.evaluate(badge));
+  await p.screenshot({ path: 'shots/btn.png' });
+  const a = await b.newPage(); await a.goto('file://' + process.cwd() + '/../dist/demo/about.html'); console.log('about badge:', await a.evaluate(badge)); await b.close(); })();

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="uk" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Як працює додаток · Рольові ігри</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#eef2f8;--surface:#fff;--fg:#13244a;--muted:#56658a;--line:#d3dbea;--accent:#1e4b97;--soft:#e1e9f7;--fac:#127a5a;--fac-soft:#dcf3ea;--buyer:#c46a00;--buyer-soft:#fdf0dc;
+  --f-display:"Unbounded","Onest",system-ui,sans-serif;--f-body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--surface:#172036;--fg:#e8ecf6;--muted:#9aa6c2;--line:#2a3653;--accent:#7fa6f0;--soft:#1f2c4f;--fac:#4fcf9f;--fac-soft:#123a2e;--buyer:#f0a547;--buyer-soft:#3a2a14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--surface:#172036;--fg:#e8ecf6;--muted:#9aa6c2;--line:#2a3653;--accent:#7fa6f0;--soft:#1f2c4f;--fac:#4fcf9f;--fac-soft:#123a2e;--buyer:#f0a547;--buyer-soft:#3a2a14;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
+.hero{background:linear-gradient(160deg,#2d5f9c,#16336b);color:#fff;padding:40px 0 34px}
+.hero .wrap{padding-bottom:0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,6vw,38px);line-height:1.15;margin:8px 0 12px;text-wrap:balance}
+.hero p{margin:0;font-size:17px;max-width:600px;opacity:.92}
+.back{display:inline-block;margin-top:18px;color:#fff;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-22px 0 8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;box-shadow:0 6px 18px rgba(10,25,60,.08)}
+.stat b{display:block;font-family:var(--f-display);font-size:24px;color:var(--accent);line-height:1.2}
+.stat span{font-size:13px;color:var(--muted)}
+h2{font-family:var(--f-display);font-weight:700;font-size:21px;margin:40px 0 12px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 12px}
+.lead{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cols .card p:last-child{margin:0}
+.before{border-left:4px solid var(--buyer)}
+.after{border-left:4px solid var(--fac)}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+ol.steps li::before{content:counter(s);flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 15px var(--f-display)}
+[data-theme="dark"] ol.steps li::before{color:#0e1424}
+ol.steps p{margin:0;color:var(--muted);font-size:15px}
+.flow{display:flex;flex-direction:column;gap:0;align-items:stretch}
+.node{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.node b{display:block}
+.node span{font-size:14px;color:var(--muted)}
+.node.app{border-color:var(--accent);background:var(--soft)}
+.node.data{border-color:var(--fac);background:var(--fac-soft)}
+.node.rss{border-color:var(--buyer);background:var(--buyer-soft)}
+.arrow{text-align:center;color:var(--muted);font-size:13px;padding:4px 0;line-height:1.3}
+.arrow::before{content:"↕";display:block;font-size:18px;color:var(--accent)}
+.arrow.down::before{content:"↓"}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tool .ic{font-size:24px;line-height:1}
+.tool p{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+ul.ticks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+ul.ticks li{padding-left:28px;position:relative}
+ul.ticks li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--fac-soft);color:var(--fac);font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:3px}
+.demo{background:var(--soft);border:2px dashed var(--accent);border-radius:14px;padding:16px 18px}
+.demo p:last-child{margin:0}
+.tag{display:inline-block;font:700 11px var(--f-body);letter-spacing:.06em;padding:2px 7px;border-radius:6px;vertical-align:1px}
+.tag.en{background:var(--accent);color:#fff}
+.tag.ua{background:#ffd500;color:#13244a}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:12px 18px;margin-top:4px}
+[data-theme="dark"] .btn{color:#0e1424}
+/* значок і панель Netlify не показуємо */
+html>:not(head):not(body),body>:not(header):not(main):not(script):not(style){display:none!important}
+footer{margin-top:44px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.cols,.tools,.side{grid-template-columns:1fr}}
+@media print{h2{break-after:avoid}.card,.tool,ol.steps li,.node,.stat{break-inside:avoid}.stats{margin-top:-22px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<span class="eyebrow">JYSK Україна · Додаток «Рольові ігри» · переклад сторінки How it works</span>
+<h1>Як працює додаток «Рольові ігри»</h1>
+<p>Додаток на телефоні, який значно спрощує підготовку та якісне проведення рольових ігор у магазині й автоматично формує звітність. Вибір гри, приховані ролі, таймер, оцінка консультації за 5 кроками продажу і фідбек на основі 8 критеріїв: усе на одному телефоні, без паперу.</p>
+</div></header>
+<main class="wrap">
+<div class="stats">
+<div class="stat"><b>10</b><span>напрямків навчання</span></div>
+<div class="stat"><b>97</b><span>рольових ігор</span></div>
+<div class="stat"><b>8</b><span>критеріїв оцінки</span></div>
+<div class="stat"><b>2</b><span>рольові гри на працівника щомісяця</span></div>
+</div>
+<h2>Навіщо ми його створили</h2>
+<p class="lead">Рольові ігри давно є частиною роботи магазинів JYSK Україна. У 2027 фінансовому році ми поставили чітку мету: рольові ігри в кожному магазині й з кожним працівником, без винятків. Ціль: 2 рольові гри на працівника щомісяця, і після кожної якісний фідбек.</p>
+<div class="card before" style="margin-bottom:12px"><h3>Виклик</h3><p>Ми не могли напевно знати, чи рольові ігри справді проводяться, коли й з ким, і наскільки якісно. Статистики не було: ні по магазинах, ні по працівниках, ні за критеріями оцінки.</p></div>
+<p class="lead" style="margin-bottom:12px"><b style="color:var(--fg)">Наша відповідь: два інструменти, які працюють разом.</b></p>
+<div class="cols">
+<div class="card after"><h3>📱 Для колективів магазинів: додаток</h3><p>Легко й весело: відкрив і граєш. Нічого не треба шукати, роздруковувати чи вводити вручну, і жодного паперу. Гра, ролі, таймер, оцінка й фідбек на одному телефоні.</p></div>
+<div class="card after"><h3>🖥️ Для офісу й дистрикт-менеджерів: дані</h3><p>Кожна гра автоматично потрапляє в загальну таблицю, а дашборд результатів показує:</p>
+<ul class="ticks" style="margin-top:8px">
+<li>що рольові ігри справді проводяться, коли й у якому магазині;</li>
+<li>кому провели гру й надали фідбек, а кому ще ні;</li>
+<li>зони розвитку кожного магазину за 8 критеріями.</li>
+</ul>
+<p style="margin-top:10px">Саме на цьому ми будуємо наші подальші дії.</p></div>
+</div>
+<p class="lead" style="margin-top:12px">Разом вони допомагають нам не лише рахувати рольові ігри, а й щомісяця покращувати їх якість і фідбек.</p>
+<h2>Як проходить гра</h2>
+<ol class="steps">
+<li><div><h3>Вхід</h3><p>Магазин вводить свій номер. Код з 4 цифр приходить на пошту магазину, тож увійти можуть лише працівники магазину. Телефон пам'ятає магазин 30 днів.</p></div></li>
+<li><div><h3>Фасилітатор</h3><p>Людина, яка проводить гру, обирає себе зі списку працівників магазину (або вписує, якщо новенька).</p></div></li>
+<li><div><h3>Напрямок і гра</h3><p>10 напрямків, 97 ігор. Ігри, у які магазин уже грав, позначені зеленим, і на кожному напрямку видно прогрес.</p></div></li>
+<li><div><h3>Хто грає</h3><p>Обираються консультант і покупець. Додаток показує, хто цього місяця ще не грав роль консультанта, щоб практику отримав кожен.</p></div></li>
+<li><div><h3>Прихована роль</h3><p>Телефон передають «покупцю», який читає приховану роль зі справжніми потребами й запереченнями. Консультант її не бачить.</p></div></li>
+<li><div><h3>Старт</h3><p>Додаток показує скрипт привітання з поточною акцією (він змінюється за датами акцій) і запускає таймер у кутку.</p></div></li>
+<li><div><h3>Оцінка під час гри</h3><p>Фасилітатор тапає кожен із 8 критеріїв (5 кроків продажу + 3 додаткові фокуси), які виконав консультант.</p></div></li>
+<li><div><h3>Надіслати й дати фідбек</h3><p>Один дотик надсилає результат. Стартує 5-хвилинний таймер фідбеку, а для кожного невиконаного критерію є 5 питань, які допомагають вести розмову.</p></div></li>
+</ol>
+<h2>Як усе влаштовано всередині</h2>
+<p class="lead">Жодних серверів, які треба обслуговувати, і жодних спеціальних програм у магазинах. Додаток - це одна вебсторінка, а дані зберігаються в Google Таблицях.</p>
+<div class="flow">
+<div class="node app"><b>📱 Додаток на телефоні магазину</b><span>Вебсторінка на хостингу Netlify. Відкривається за посиланням або QR-кодом, додається на головний екран, працює на будь-якому телефоні.</span></div>
+<div class="arrow">запити через інтернет</div>
+<div class="node"><b>⚙️ Google Apps Script</b><span>Невелика програма, прив'язана до Google Таблиці. Надсилає коди входу, віддає додатку ігри й списки працівників, записує результати.</span></div>
+<div class="arrow">читає й записує</div>
+<div class="side">
+<div class="node data"><b>📊 Таблиця «Рольові ігри»</b><span>Ігри, критерії оцінки, працівники, акції, детальні результати.</span></div>
+<div class="node data"><b>🗂️ Загальна таблиця опитувальника</b><span>Один рядок на оцінку: дата, консультант, хто дав фідбек, магазин, 8 критеріїв.</span></div>
+</div>
+<div class="arrow down">щомісячні дані через захищене посилання</div>
+<div class="node rss"><b>🖥️ Дашборд результатів</b><span>Показує, кому з працівників надали фідбек, а кому ще ні, прогрес рольових ігор по магазинах і відсоток виконання кожного критерію.</span></div>
+</div>
+<h2>Як дані залишаються актуальними</h2>
+<div class="cols">
+<div class="card"><h3>Списки працівників щомісяця</h3><p>Бухгалтерія надає актуальний список працівників у файлі Excel. Його вставляють як є в аркуш «Імпорт» і оновлюють одним пунктом меню. Скрипт сам пропускає людей у відпустці по догляду, скорочує ПІБ і прибирає дублі.</p></div>
+<div class="card"><h3>Ігри й акції</h3><p>Тексти ігор і фрази привітання редагуються прямо в Google Таблиці. Зміни з'являються в додатку протягом 5 хвилин, без жодного коду.</p></div>
+<div class="card"><h3>Результати</h3><p>Кожна оцінка автоматично записується в загальну таблицю опитувальника й у детальний журнал (гра, покупець, хвилини план і факт).</p></div>
+<div class="card"><h3>Немає інтернету? Не біда</h3><p>Якщо в магазині пропав зв'язок, результат зберігається на телефоні й автоматично надсилається, щойно додаток відкриють знову.</p></div>
+</div>
+<h2>Безпека й захист даних</h2>
+<p class="lead">З даних працівників ми почали проєктування. Додаток живе за одним правилом: кожна людина й кожен телефон бачать лише те, що потрібно для роботи, і нічого більше.</p>
+<div class="cols">
+<div class="card"><h3>🔐 Вхід магазину</h3><p>Телефон отримує доступ до магазину лише після введення коду з 4 цифр. Код іде на офіційну пошту магазину JYSK, адресу якої складає сам сервер: перенаправити її з телефона неможливо. Код діє 10 хвилин, після п'яти невдалих спроб вхід блокується на 15 хвилин, а кількість кодів на магазин за добу обмежена.</p></div>
+<div class="card"><h3>🧾 Імена лише після входу</h3><p>Сторінка, яка відкривається на телефоні, взагалі не містить імен працівників. Сервер віддає список лише після успішного входу і лише для одного магазину. Один магазин ніколи не бачить людей іншого.</p></div>
+<div class="card"><h3>🛡️ Перевірка кожного запиту</h3><p>Після входу телефон тримає випадковий ключ з 64 символів, який діє 30 днів. Сервер перевіряє його при кожному запиті: завантаження працівників, зіграних ігор, статистики й надсилання результатів. Без дійсного ключа сервер нічого не віддає.</p></div>
+<div class="card"><h3>📊 Де зберігаються дані</h3><p>Дані додатка зберігаються в Google Таблицях, які не є публічними й мають обмежений доступ: відкрити їх за посиланням ніхто не може. Дашборд зберігає свою щомісячну копію у власній закритій базі даних. Усі з'єднання (телефон, Netlify, Google, дашборд) йдуть через зашифрований HTTPS.</p></div>
+<div class="card"><h3>🖥️ Доступ до дашборду</h3><p>Дистрикт-менеджери входять у дашборд з особистою поштою й паролем. Паролі зберігаються лише у вигляді незворотного хешу. Доступ будь-якої людини можна забрати одним кліком, а кожен візит записується в журнал активності.</p></div>
+<div class="card"><h3>🚨 Аварійне вимкнення</h3><p>Якщо щось виглядає підозріло, за хвилину можна вимкнути вхід, змінити ключ доступу до дашборду або видалити будь-якого користувача, не чіпаючи телефонів магазинів.</p></div>
+</div>
+<h2>Як демо захищає справжні дані</h2>
+<ul class="ticks card">
+<li>У додатку ви працюєте у вигаданому магазині (J999) з вигаданими працівниками. Те, що ви надсилаєте, не потрапляє ні в справжній звіт, ні в справжній список працівників.</li>
+<li>Дашборд показує справжні українські дані, тому відкривається лише для корпоративних пошт JYSK, щойно підтверджених кодом.</li>
+<li>Кнопка «Dashboard» створює одноразовий пропуск, який спрацьовує один раз і діє 2 хвилини. Переслане комусь посилання нічого не відкриє.</li>
+<li>Як гість ви бачите лише сторінку Sales &amp; Service. Інші звіти, адмінка, чати й вивантаження в Excel закриті.</li>
+<li>Імена працівників скорочуються до прізвища й ініціала (наприклад, «Shevchenko T.») ще до того, як сторінка потрапить у ваш браузер.</li>
+<li>Кожен візит гостя записується в журнал з поштою й часом.</li>
+</ul>
+<h2>Які інструменти використані</h2>
+<div class="tools">
+<div class="tool"><span class="ic">📊</span><h3>Google Таблиці</h3><p>«База даних», яку легко читати й редагувати будь-кому з команди.</p></div>
+<div class="tool"><span class="ic">⚙️</span><h3>Google Apps Script</h3><p>Серверна частина: коди, дані для додатка, запис результатів. Безкоштовно з акаунтом Google.</p></div>
+<div class="tool"><span class="ic">🌐</span><h3>Netlify</h3><p>Хостинг вебсторінки з коротким посиланням і QR-кодом для магазинів.</p></div>
+<div class="tool"><span class="ic">✉️</span><h3>Gmail</h3><p>Надсилає коди входу з 4 цифр.</p></div>
+<div class="tool"><span class="ic">📱</span><h3>Один HTML-файл</h3><p>Без магазину застосунків, без встановлення, без складних бібліотек. Звуки, вібрація й таймери працюють прямо в браузері телефона.</p></div>
+<div class="tool"><span class="ic">🤖</span><h3>Claude (ШІ від Anthropic)</h3><p>Помічник з коду. Ми описали процес у магазині й вимоги, а Claude написав і перевірив код.</p></div>
+</div>
+<h2>Хто це створив</h2>
+<div class="card">
+<p>Додаток створено всередині JYSK Україна людьми, які знають рольові ігри з торгового залу. Тексти ігор дослівно взяті з офіційних файлів рольових ігор JYSK. Спочатку додаток пройшов пілот в одному магазині, а в листопаді 2026 року його запустили в магазинах по всій Україні.</p>
+<p>Вартість роботи майже нульова: інструменти Google безкоштовні, а хостинг Netlify працює на безкоштовному або недорогому щомісячному плані.</p>
+</div>
+<h2>Про це демо</h2>
+<div class="demo">
+<p>Ви користуєтесь окремою копією, створеною для колег JYSK:</p>
+<ul class="ticks">
+<li>Ви входите своєю поштою замість пошти магазину. З поштою JYSK з'являється ще й кнопка «Dashboard».</li>
+<li>Магазин J999 і його працівники вигадані. Можна вписати й своє ім'я.</li>
+<li>Два напрямки перекладені <span class="tag en">EN</span>. Решта вісім лишаються з оригінальним українським текстом <span class="tag ua">UA</span>, щоб було видно весь обсяг.</li>
+<li>Ваші результати йдуть в окремий демоаркуш, а не в справжній звіт.</li>
+</ul>
+</div>
+<footer>JYSK Україна · Додаток «Рольові ігри» · переклад сторінки How it works для перевірки</footer>
+</main>
+</body>
+</html>

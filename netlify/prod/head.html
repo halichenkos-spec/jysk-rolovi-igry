@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e4b97">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Рольові ігри">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" href="/favicon.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<style>
+/* Ховаємо значок «Powered by Netlify», який додає хостинг (на нашій сторінці його немає) */
+[id*="netlify" i],[class*="netlify" i],netlify-badge,a[href*="netlify.com"]{display:none!important}
+</style>
+<script>
+/* Білий список: усе, що хостинг дописує в сторінку поза нашими елементами, ховаємо (і в <html>, і в <body>) */
+(function(){
+  var OK_TAGS = { SCRIPT:1, STYLE:1, LINK:1, META:1, TITLE:1, NOSCRIPT:1, HEAD:1, BODY:1, TEMPLATE:1 };
+  var OK_IDS = { app:1, toast:1, tpill:1, modal:1 };
+  function ours(el){ return OK_TAGS[el.tagName] || OK_IDS[el.id] || el.tagName === "HEADER" || el.tagName === "MAIN"; }
+  function hide(list){ for(var i = 0; i < list.length; i++){ var el = list[i]; if(el.nodeType === 1 && !ours(el)) el.style.setProperty("display", "none", "important"); } }
+  function sweep(){ hide(document.documentElement.children); if(document.body) hide(document.body.children); }
+  new MutationObserver(sweep).observe(document.documentElement, { childList: true });
+  document.addEventListener("DOMContentLoaded", function(){ sweep(); new MutationObserver(sweep).observe(document.body, { childList: true }); });
+  setInterval(sweep, 1000);
+})();
+</script>
+</head>
+<body>
