@@ -45,6 +45,7 @@ var AUTH_MAIL_DOMAIN = 'jysk.com';
 var AUTH_DAYS = 30;          // скільки днів телефон пам'ятає вхід
 var AUTH_CODE_MIN = 10;      // скільки хвилин діє код
 var AUTH_TRIES = 5;          // спроб на один код, далі блокування на 15 хв
+var AUTH_CODE_USES = 3;      // скільки телефонів можуть увійти з одного коду, поки він діє
 
 // ---------- Код адміністратора й екстрений вхід ----------
 // Код адміністратора: 4 цифри, які знаєте лише ви. Вводяться в те саме поле «Код з листа» для БУДЬ-ЯКОГО магазину,
@@ -146,10 +147,13 @@ function verifyCode(shop, code) {
     adminBad();
     o.n++;
     if (o.n >= AUTH_TRIES) { cache.remove('ac_' + shop); cache.put('ac_block_' + shop, '1', 900); throw new Error('Забагато невдалих спроб. Спробуйте через 15 хвилин.'); }
-    cache.put('ac_' + shop, JSON.stringify(o), AUTH_CODE_MIN * 60);
+    cache.put('ac_' + shop, JSON.stringify(o), codeLeftSec_(o));
     throw new Error('Невірний код. Залишилось спроб: ' + (AUTH_TRIES - o.n));
   }
-  cache.remove('ac_' + shop);
+  // Код діє для кількох телефонів магазину, поки не мине AUTH_CODE_MIN або не вичерпано AUTH_CODE_USES
+  o.u = (o.u || 0) + 1;
+  if (o.u >= AUTH_CODE_USES) cache.remove('ac_' + shop);
+  else cache.put('ac_' + shop, JSON.stringify(o), codeLeftSec_(o));
   var props = PropertiesService.getScriptProperties();
   pruneTokens_(props);
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
@@ -157,6 +161,8 @@ function verifyCode(shop, code) {
   props.setProperty('tok_' + token, JSON.stringify({ s: shop, e: exp }));
   return { token: token, exp: exp, shop: shop };
 }
+
+function codeLeftSec_(o) { return Math.max(1, Math.ceil((AUTH_CODE_MIN * 60000 - (Date.now() - o.t)) / 1000)); }
 
 /** Кидає помилку AUTH, якщо магазину потрібен вхід, а токена немає або він чужий / прострочений. */
 function checkAuth_(shop, token) {
