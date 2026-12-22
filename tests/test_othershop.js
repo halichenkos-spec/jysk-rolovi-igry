@@ -14,8 +14,15 @@ const API = 'https://script.google.com/macros/s/AKfycbyaNBWnyb_P_KXaA_rJA7BuW8qK
   await p.goto('https://store.test/'); await p.waitForSelector('#p_shop');
   await p.fill('#p_shop', '10'); await p.waitForSelector('#p_code'); await p.fill('#p_code', '4821'); await p.waitForSelector('#p_name'); await p.waitForTimeout(300);
   await p.selectOption('#p_name', 'Бондар Аліна'); await p.click('button[type=submit]'); await p.waitForSelector('[data-dir]');
-  await p.click('[data-dir="0"]'); await p.click('[data-game="0"]'); await p.waitForSelector('#otherShopBtn');
-  await p.click('#otherShopBtn'); await p.waitForSelector('#s_sshop');
+  // гра в магазині: поля вибору магазину немає
+  await p.click('[data-dir="0"]'); await p.click('[data-game="0"]'); await p.waitForSelector('#s_seller');
+  console.log('shop mode, no shop picker:', await p.$('#s_sshop') ? 'VISIBLE (bad)' : 'yes (ok)');
+  await p.click('#back'); await p.click('#back'); await p.waitForSelector('#modeDistrict');
+  await p.click('#modeDistrict'); await p.waitForSelector('#modeDistrict.on');
+  console.log('header:', (await p.textContent('#who')).trim());
+  await p.screenshot({ path: 'shots/mode_toggle.png' });
+  await p.click('[data-dir="0"]'); await p.click('[data-game="0"]'); await p.waitForSelector('#s_sshop');
+  console.log('before shop chosen:', (await p.textContent('#handoffNote')).trim(), '| seller disabled:', await p.$eval('#s_seller', e => e.disabled));
   await p.selectOption('#s_sshop', 'J020'); await p.waitForFunction(() => [...document.querySelectorAll('#s_seller option')].some(o => o.value === 'Сидоренко Влад'));
   await p.screenshot({ path: 'shots/othershop.png' });
   const opts = await p.$$eval('#s_seller option', o => o.map(x => x.value));

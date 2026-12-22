@@ -68,6 +68,10 @@ h2{font-family:var(--f-display);font-weight:500;font-size:17px;margin:0;text-wra
 .card.task{border:2px solid var(--seller);background:var(--seller-soft)}
 .card.focus{border:2px solid var(--fac);background:var(--fac-soft)}
 .card p{margin:0}
+.seg{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:600 14px var(--f-body);cursor:pointer;padding:0 10px}
+.seg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 0 rgba(10,25,60,.25)}
+.seg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 details.card summary{cursor:pointer;font-weight:600}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:var(--r);border:0;background:var(--accent);color:var(--accent-ink);font:600 17px var(--f-body);cursor:pointer;padding:0 18px}
@@ -506,7 +510,7 @@ document.getElementById("who").onclick = function(){ S.history.push(S.screen); S
 function header(){
   document.querySelector("header.bar").hidden = S.screen === "profile";
   var p = store("profile");
-  document.getElementById("who").textContent = p ? (p.name + " · " + (EN ? "Demo" : p.shop)) : "";
+  document.getElementById("who").textContent = p ? (p.name + " · " + (EN ? "Demo" : p.shop) + (S.district ? " · 🏢 дистрикт" : "")) : "";
   document.getElementById("back").hidden = !S.history.length || S.screen === "done";
   var c = [];
   if(S.dir && S.screen !== "dirs" && S.screen !== "profile") c.push(S.dir.name);
@@ -533,7 +537,7 @@ var SCREENS = {
     return h + '<button class="btn" type="submit">Почати</button></form></div>';
   },
   dirs: function(){
-    var h = '<div><span class="eyebrow">Крок 1 з 2</span><h1>Оберіть напрямок</h1></div>'
+    var h = '<div><span class="eyebrow">Крок 1 з 2</span><h1>Оберіть напрямок</h1></div>' + modeToggle()
       + (EN ? '<p class="legend"><span><span class="ltag en">EN</span> translated for the demo</span><span><span class="ltag ua">UA</span> original Ukrainian text</span></p>' : '') + '<div class="list">';
     S.cfg.directions.forEach(function(d, i){
       var done = d.games.filter(function(g){ return S.played[d.name + "|" + g.n]; }).length;
@@ -556,7 +560,7 @@ var SCREENS = {
     var g = S.game;
     var h = '<div><span class="eyebrow">'+esc(S.dir.name)+'</span><h1>'+esc(gname(g))+'</h1></div>'
       + '<div class="card"><span class="lbl">Хто грає</span>'+otherShopField()+'<div class="row">'+personField("s_seller","Консультант",S.answers._seller,true)+personField("s_buyer","Покупець",S.answers._buyer,false)+'</div>'+(needRater()?'<div class="row">'+personField("s_rater","Фідбек надає",S.answers._rater,true)+'</div><p class="meta">Консультант — це ви, тож оберіть, хто дає фідбек.</p>':'')+'</div>'
-      + (S.otherShop ? '' : consultantBox())
+      + (S.district ? '' : consultantBox())
       + '<div class="card"><span class="lbl">Тривалість</span><div class="adj"><button data-adj="-1" aria-label="Мінус хвилина">−</button><span class="v" id="mins">'+S.minutes+' хв</span><button data-adj="1" aria-label="Плюс хвилина">+</button></div></div>';
     if(g.situation) h += '<div class="card"><span class="lbl">Ситуація</span><p>'+txt(g.situation)+'</p></div>';
     return h + '<button class="btn fac" data-act="handoff" id="handoffBtn"'+(handoffError() ? ' disabled' : '')+'>Далі: дати прочитати роль покупцю →</button>'
@@ -727,23 +731,30 @@ function nameOptions(shop, sel, ph, marks, exclude){
 }
 function personField(id, label, val, req){
   var p = store("profile") || {}, other = S.otherShop && id !== "s_rater", shop = other ? S.otherShop : p.shop, names = shopNames(shop);
+  if(S.district && id !== "s_rater" && !S.otherShop) return '<label class="f">'+label+'<select class="in" id="'+id+'" disabled><option value="">Спочатку оберіть магазин</option></select></label>';
+  if(other && !S.staffOk[shop]) ensureStaffFor(shop);
   if(other && !S.staffOk[shop] && !val) return '<label class="f">'+label+'<select class="in" id="'+id+'"'+(req?' required':'')+'><option value="">Завантажую список…</option></select></label>';
   if(!names.length && !val) return '<label class="f">'+label+'<input class="in" id="'+id+'"'+(req?' required':'')+' value="'+esc(val||"")+'" placeholder="Ім\'я"></label>';
   return '<label class="f">'+label+'<select class="in" id="'+id+'"'+(req?' required':'')+'>'+nameOptions(shop, val, "Оберіть", id === "s_seller" && !other ? monthMarks() : null, busyNames(id))+'</select></label>';
 }
 /* Режим «Тренінг у дистрикті»: обрати магазин → консультант і покупець з його списку; гра зараховується цьому магазину, фасилітатор лишається у своєму */
 function playShop(){ return S.otherShop || (store("profile") || {}).shop; }
-function otherShopField(){
+function modeToggle(){
   if(EN || MODE === "demo") return "";
+  return '<div class="seg" role="group" aria-label="Де проходить гра"><button type="button" data-act="modeshop" id="modeShop" aria-pressed="'+!S.district+'"'+(S.district ? '' : ' class="on"')+'>🏬 Гра в магазині</button>'
+    + '<button type="button" data-act="modedistrict" id="modeDistrict" aria-pressed="'+!!S.district+'"'+(S.district ? ' class="on"' : '')+'>🏢 Тренінг у дистрикті</button></div>'
+    + (S.district ? '<p class="meta">Гра зараховується магазину консультанта: його оберете перед грою.</p>' : '');
+}
+function otherShopField(){
+  if(!S.district) return "";
   var me = (store("profile") || {}).shop;
-  if(!S.otherShop && !S.otherOpen) return '<button class="linkbtn" type="button" data-act="othershop" id="otherShopBtn">🏢 Тренінг у дистрикті</button>';
-  return '<label class="f">Тренінг у дистрикті: магазин консультанта<select class="in" id="s_sshop">'+(S.otherShop ? '' : '<option value="">Оберіть магазин</option>')
+  return '<label class="f">Магазин консультанта<select class="in" id="s_sshop">'+(S.otherShop ? '' : '<option value="">Оберіть магазин</option>')
     + allShops().filter(function(c){ return c !== me; }).map(function(c){ return '<option value="'+esc(c)+'"'+(c === S.otherShop ? ' selected' : '')+'>'+esc(c)+'</option>'; }).join('')
-    + '</select></label><p class="meta">'+(S.otherShop ? 'Гра зарахується магазину '+esc(S.otherShop)+'. ' : '')+'<button class="linkbtn" type="button" data-act="ownshop">Повернути свій магазин ('+esc(me)+')</button></p>';
+    + '</select></label>'+(S.otherShop ? '<p class="meta">🏢 Тренінг у дистрикті: гра зарахується магазину <b>'+esc(S.otherShop)+'</b>.</p>' : '');
 }
 function setOtherShop(shop){
   var me = (store("profile") || {}).shop;
-  S.otherShop = shop && shop !== me ? shop : null; S.otherOpen = !!S.otherShop;
+  S.otherShop = S.district && shop && shop !== me ? shop : null;
   S.answers._seller = ""; S.answers._buyer = "";
   if(S.otherShop) ensureStaffFor(S.otherShop);
   var y = window.scrollY; render(); window.scrollTo(0, y);
@@ -768,6 +779,7 @@ function busyNames(id){
 /* Хто дає фідбек: той, хто увійшов; але якщо він сам консультант — обраний у полі «Фідбек надає» */
 /* Кнопка «Далі» активна лише коли обрані консультант, покупець (і фідбекер, якщо консультант — сам фасилітатор) */
 function handoffError(){
+  if(S.district && !S.otherShop) return "Оберіть магазин консультанта";
   var sl = (S.answers._seller || "").trim(), by = (S.answers._buyer || "").trim();
   if(!sl && !by) return "Оберіть консультанта і покупця";
   if(!sl) return "Оберіть консультанта";
@@ -892,7 +904,7 @@ app.addEventListener("submit", function(e){
     if(!name || !shop){ toast("Введіть номер магазину і оберіть, хто надає зворотний зв'язок"); return; }
     if(!authOk(shop)){ toast("Спочатку увійдіть кодом з пошти магазину"); return; }
     if(name === "__other"){ toast("Впишіть своє ім'я"); return; }
-    store("profile", { name: name, shop: shop }); S.otherShop = null; S.otherOpen = false; loadPlayed(); loadConsultantStats(true); S.history = []; S.screen = "dirs"; render();
+    store("profile", { name: name, shop: shop }); S.otherShop = null; S.district = false; loadPlayed(); loadConsultantStats(true); S.history = []; S.screen = "dirs"; render();
   } else if(e.target.id === "sf") submitSurvey();
 });
 
@@ -951,8 +963,8 @@ var ACT = {
   again: function(){ stopFeedback(); S.sent = false; ACT._again(); },
   _again: function(){ var a = { _seller: S.answers._seller, _buyer: S.answers._buyer, _rater: S.answers._rater }; S.answers = {}; S.history = ["dirs"]; S.screen = "games"; S.nextKeep = a; render(); },
   home: function(){ stopFeedback(); S.sent = false; ACT._home(); },
-  othershop: function(){ S.otherOpen = true; var y = window.scrollY; render(); window.scrollTo(0, y); var el = document.getElementById("s_sshop"); if(el) el.focus(); },
-  ownshop: function(){ setOtherShop(null); },
+  modeshop: function(){ S.district = false; S.otherShop = null; render(); },
+  modedistrict: function(){ S.district = true; render(); },
   _home: function(){ S.answers = {}; S.dir = null; S.history = []; S.screen = "dirs"; render(); }
 };
 
@@ -1168,7 +1180,7 @@ function consultantBox(){
   return h + '<p class="meta">Натисніть на ім\'я, щоб обрати консультантом</p></div>';
 }
 function markPlayed(){
-  if(S.otherShop) return; // гра консультанта з іншого магазину: зіграні ігри й статистика свого магазину не змінюються
+  if(S.district) return; // гра консультанта з іншого магазину: зіграні ігри й статистика свого магазину не змінюються
   var k = S.dir.name + "|" + S.game.n, a = S.played[k] || { c: 0 }, d = new Date();
   S.played[k] = { c: a.c + 1, d: ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) };
   store(playedKey(), S.played);
