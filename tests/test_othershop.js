@@ -44,6 +44,18 @@ const API = 'https://script.google.com/macros/s/AKfycbyaNBWnyb_P_KXaA_rJA7BuW8qK
   r = g.__main.getSheets()[0].rows.at(-1); console.log('unknown name stays in own shop:', r[3], r[3] === 'J010' ? '(ok)' : '(BAD)');
   g.call('submitResult', [{ ...base, seller: 'Тарас Мельник' }]);
   r = g.__main.getSheets()[0].rows.at(-1); console.log('name also in own shop stays:', r[3], r[3] === 'J010' ? '(ok)' : '(BAD)');
+  g.call('submitResult', [{ ...base, seller: '20 Тарасенко Ольга' }]);
+  r = g.__main.getSheets()[0].rows.at(-1); console.log('«20 Тарасенко Ольга»:', r[1], '|', r[3], r[3] === 'J020' && r[1] === 'Тарасенко Ольга' ? '(ok)' : '(BAD)');
+  // виправлення вже записаних рядків (меню «Виправити магазини консультантів»)
+  const M = g.__main.getSheets()[0];
+  M.appendRow(['21.12.2026, 10:00:00', 'Влад Сидоренко', 'Тренер А', 'J010', 'Так','Так','Так','Так','Так','Так','Так','Так']);
+  M.appendRow(['22.12.2026, 14:59:10', '20 Тарасенко Ольга', 'Тренер Б', 'J010', 'Так','Так','Так','Так','Так','Так','Так','Так']);
+  M.appendRow(['22.12.2026, 15:02:09', 'Влад Сидоренко', 'Тренер А', 'J010', 'Так','Так','Так','Так','Так','Так','Так','Так']);
+  M.appendRow(['22.12.2026, 15:05:00', 'Бондар Аліна', 'Тренер А', 'J010', 'Так','Так','Так','Так','Так','Так','Так','Так']);
+  console.log('fixed rows:', g.fixShopsFrom_('22.12.2026'));
+  console.log(M.rows.slice(-4).map(x => x[0].slice(0, 10) + ' ' + x[1] + ' ' + x[3]).join(' / '));
+  console.log('log sheet rows:', g.__active.getSheetByName('Виправлення магазинів').rows.length - 1);
+  console.log('second run fixes:', g.fixShopsFrom_('22.12.2026'), '(expect 0)');
   console.log('getStaffFor without login:', g.call('getStaffFor', ['J010', 'bad', 'J020']).error);
   console.log('errors:', errs.length ? errs : 'none');
   await b.close();

@@ -220,6 +220,7 @@ function doGet(e) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Рольові ігри')
     .addItem('Оновити працівників з аркуша «Імпорт»', 'importStaff')
+    .addItem('Виправити магазини консультантів', 'fixShopsByName')
     .addSeparator()
     .addItem('Створити аркуші з прикладами', 'setup')
     .addToUi();
@@ -274,6 +275,72 @@ function findStaffShop_(name, ownShop) {
     });
   });
   return n === 1 ? first : null;
+}
+
+/**
+ * Магазин консультанта, вписаного вручну. «105 Казьмір Наталія» / «J105 Казьмір Наталія» → J105 (номер магазину перед ім'ям).
+ * Інакше шукає ім'я в списках усіх магазинів (findStaffShop_). null → лишається магазин фасилітатора.
+ */
+function resolveSeller_(raw, ownShop) {
+  var m = String(raw || '').trim().match(/^[JjЙй]?\s*(\d{1,3})[\s.,:;\-–]+(\S.*)$/);
+  if (m) {
+    var shop = normShop_(m[1]), name = m[2].replace(/\s+/g, ' ').trim(), k = nameKeys_(name);
+    var x = (configFull_().staff || []).filter(function (s) { return s.shop === shop; })[0];
+    var hit = x ? x.names.filter(function (n) { return k.indexOf(nameKeys_(n)[0]) > -1; })[0] : null;
+    if (!x || shop === normShop_(ownShop)) return null; // такого магазину немає в «Працівники» або це свій
+    return { shop: shop, name: hit || name };
+  }
+  return findStaffShop_(raw, ownShop);
+}
+
+/**
+ * Меню: перераховує магазин у вже записаних рядках (загальна таблиця і «Результати») з обраної дати.
+ * Рядок змінюється лише якщо консультанта знайдено в іншому магазині (resolveSeller_). Кожна зміна пишеться в аркуш «Виправлення магазинів».
+ */
+function fixShopsByName() {
+  var ui = SpreadsheetApp.getUi();
+  var ans = ui.prompt('Виправити магазини консультантів', 'З якої дати перерахувати (дд.мм.рррр)?', ui.ButtonSet.OK_CANCEL);
+  if (ans.getSelectedButton() !== ui.Button.OK) return;
+  var n = fixShopsFrom_(ans.getResponseText());
+  ui.alert(n < 0 ? 'Дата має бути у форматі дд.мм.рррр' : 'Виправлено рядків: ' + n + (n ? '. Деталі в аркуші «Виправлення магазинів».' : ''));
+}
+function fixShopsFrom_(fromText) {
+  var dm = String(fromText || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (!dm) return -1;
+  var from = +dm[3] * 10000 + +dm[2] * 100 + +dm[1];
+  var dayNum = function (v) { var d = String(v || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return d ? +d[3] * 10000 + +d[2] * 100 + +d[1] : 0; };
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), log = [], tz = ss.getSpreadsheetTimeZone(), now = Utilities.formatDate(new Date(), tz, 'dd.MM.yyyy HH:mm');
+  if (MAIN_SPREADSHEET_ID) {
+    var ms = SpreadsheetApp.openById(MAIN_SPREADSHEET_ID);
+    var sh = ms.getSheets().filter(function (x) { return x.getSheetId() === MAIN_SHEET_GID; })[0] || ms.getSheets()[0];
+    var v = sh.getDataRange().getDisplayValues();
+    for (var i = 1; i < v.length; i++) {
+      if (dayNum(v[i][0]) < from) continue;
+      var own = String(v[i][3]).trim(), f = resolveSeller_(v[i][1], own); if (!f || f.shop === own) continue;
+      sh.getRange(i + 1, 4).setValue(f.shop); if (f.name !== v[i][1]) sh.getRange(i + 1, 2).setValue(f.name);
+      log.push([now, 'Загальна таблиця', i + 1, v[i][0], v[i][1], f.name, own, f.shop]);
+    }
+  }
+  var rs = ss.getSheetByName(SHEET_RESULTS);
+  if (rs && rs.getLastRow() > 1) {
+    var r = rs.getDataRange().getDisplayValues(), h = r[0];
+    var iD = h.indexOf('Дата'), iS = h.indexOf('Магазин'), iC = h.indexOf('Консультант'), iF = h.indexOf('Магазин фасилітатора');
+    if (iD > -1 && iS > -1 && iC > -1) {
+      for (var j = 1; j < r.length; j++) {
+        if (dayNum(r[j][iD]) < from || (iF > -1 && String(r[j][iF]).trim())) continue;
+        var own2 = String(r[j][iS]).trim(), g = resolveSeller_(r[j][iC], own2); if (!g || g.shop === own2) continue;
+        if (iF < 0) { iF = h.length; h.push('Магазин фасилітатора'); rs.getRange(1, iF + 1).setValue('Магазин фасилітатора').setFontWeight('bold'); }
+        rs.getRange(j + 1, iS + 1).setValue(g.shop); rs.getRange(j + 1, iF + 1).setValue(own2);
+        if (g.name !== r[j][iC]) rs.getRange(j + 1, iC + 1).setValue(g.name);
+        log.push([now, 'Результати', j + 1, r[j][iD], r[j][iC], g.name, own2, g.shop]);
+      }
+    }
+  }
+  if (log.length) {
+    var ls = ss.getSheetByName('Виправлення магазинів') || ss.insertSheet('Виправлення магазинів');
+    if (!ls.getLastRow()) ls.appendRow(['Коли виправлено', 'Аркуш', 'Рядок', 'Дата гри', 'Консультант було', 'Консультант стало', 'Магазин було', 'Магазин стало']);
+    log.forEach(function (x) { ls.appendRow(x); });
+  }
+  return log.length;
 }
 
 /** Повні налаштування з таблиці (з працівниками), кеш 5 хв. Лише для сервера. */
@@ -398,7 +465,7 @@ function submitResult(p) {
     if (sShop === normShop_(p.shop)) sShop = '';
     // Ім'я вписане вручну і його немає у своєму магазині: шукаємо в списках усіх магазинів.
     // Знайшли рівно в одному → гра йде туди, ім'я пишемо як у списку («Влад Бойко» → «Бойко Влад»).
-    if (!sShop) { try { var f = findStaffShop_(p.seller, p.shop); if (f) { sShop = f.shop; p.seller = f.name; p.sellerShop = f.shop; } } catch (e) { console.warn('Пошук магазину: ' + e); } }
+    if (!sShop) { try { var f = resolveSeller_(p.seller, p.shop); if (f) { sShop = f.shop; p.seller = f.name; p.sellerShop = f.shop; } } catch (e) { console.warn('Пошук магазину: ' + e); } }
     var playShop = sShop || p.shop;
     try {
       if (sShop) { addStaff_(p.shop, [p.facilitator]); addStaff_(sShop, [p.seller]); }
