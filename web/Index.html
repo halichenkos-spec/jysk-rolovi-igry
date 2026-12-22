@@ -731,13 +731,13 @@ function personField(id, label, val, req){
   if(!names.length && !val) return '<label class="f">'+label+'<input class="in" id="'+id+'"'+(req?' required':'')+' value="'+esc(val||"")+'" placeholder="Ім\'я"></label>';
   return '<label class="f">'+label+'<select class="in" id="'+id+'"'+(req?' required':'')+'>'+nameOptions(shop, val, "Оберіть", id === "s_seller" && !other ? monthMarks() : null, busyNames(id))+'</select></label>';
 }
-/* Консультант з іншого магазину (зустрічі в дистрикті): гра зараховується його магазину, фасилітатор лишається у своєму */
+/* Режим «Тренінг у дистрикті»: обрати магазин → консультант і покупець з його списку; гра зараховується цьому магазину, фасилітатор лишається у своєму */
 function playShop(){ return S.otherShop || (store("profile") || {}).shop; }
 function otherShopField(){
   if(EN || MODE === "demo") return "";
   var me = (store("profile") || {}).shop;
-  if(!S.otherShop && !S.otherOpen) return '<button class="linkbtn" type="button" data-act="othershop" id="otherShopBtn">Консультант з іншого магазину?</button>';
-  return '<label class="f">Магазин консультанта<select class="in" id="s_sshop">'+(S.otherShop ? '' : '<option value="">Оберіть магазин</option>')
+  if(!S.otherShop && !S.otherOpen) return '<button class="linkbtn" type="button" data-act="othershop" id="otherShopBtn">🏢 Тренінг у дистрикті</button>';
+  return '<label class="f">Тренінг у дистрикті: магазин консультанта<select class="in" id="s_sshop">'+(S.otherShop ? '' : '<option value="">Оберіть магазин</option>')
     + allShops().filter(function(c){ return c !== me; }).map(function(c){ return '<option value="'+esc(c)+'"'+(c === S.otherShop ? ' selected' : '')+'>'+esc(c)+'</option>'; }).join('')
     + '</select></label><p class="meta">'+(S.otherShop ? 'Гра зарахується магазину '+esc(S.otherShop)+'. ' : '')+'<button class="linkbtn" type="button" data-act="ownshop">Повернути свій магазин ('+esc(me)+')</button></p>';
 }

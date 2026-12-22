@@ -35,17 +35,17 @@ const API = 'https://script.google.com/macros/s/AKfycbyaNBWnyb_P_KXaA_rJA7BuW8qK
   const staff = st.rows.map(r => r.join('|'));
   console.log('J010 got J020 names:', staff.some(r => r === 'J010|Сидоренко Влад' || r === 'J010|Іваненко Петро') ? 'YES (bad)' : 'no (ok)');
   console.log('manual buyer added anywhere:', staff.some(r => r.endsWith('|Іваненко Петро')) ? 'YES (bad)' : 'no (ok)');
-  // ім'я вписане вручну без вибору магазину: сервер сам знаходить магазин за списком працівників
+  // без режиму «Тренінг у дистрикті» все як раніше: магазин фасилітатора, жодного пошуку за ім'ям
   const tok = JSON.parse(await p.evaluate(() => localStorage.getItem('rp_auth_J010'))).token;
   const base = { shop: 'J010', token: tok, facilitator: 'Бондар Аліна', buyer: 'Гнатюк Роман', direction: 'Д', gameNo: 1, game: 'Г', stages: ['Так','Ні','Так','Ні','Так','Ні','Так','Ні'], answers: [] };
   g.call('submitResult', [{ ...base, seller: 'Ольга Тарасенко' }]);
-  let r = g.__main.getSheets()[0].rows.at(-1); console.log('manual «Ольга Тарасенко»:', r[1], '|', r[3], r[3] === 'J020' && r[1] === 'Тарасенко Ольга' ? '(ok)' : '(BAD)');
-  g.call('submitResult', [{ ...base, seller: 'Новенький Іван' }]);
-  r = g.__main.getSheets()[0].rows.at(-1); console.log('unknown name stays in own shop:', r[3], r[3] === 'J010' ? '(ok)' : '(BAD)');
-  g.call('submitResult', [{ ...base, seller: 'Тарас Мельник' }]);
-  r = g.__main.getSheets()[0].rows.at(-1); console.log('name also in own shop stays:', r[3], r[3] === 'J010' ? '(ok)' : '(BAD)');
+  let r = g.__main.getSheets()[0].rows.at(-1); console.log('manual name, no district mode:', r[1], '|', r[3], r[3] === 'J010' ? '(ok)' : '(BAD)');
   g.call('submitResult', [{ ...base, seller: '20 Тарасенко Ольга' }]);
-  r = g.__main.getSheets()[0].rows.at(-1); console.log('«20 Тарасенко Ольга»:', r[1], '|', r[3], r[3] === 'J020' && r[1] === 'Тарасенко Ольга' ? '(ok)' : '(BAD)');
+  r = g.__main.getSheets()[0].rows.at(-1); console.log('number before name, no district mode:', r[3], r[3] === 'J010' ? '(ok)' : '(BAD)');
+  // режим дистрикту + ім'я вручну → вибраний магазин
+  g.call('submitResult', [{ ...base, sellerShop: 'J020', seller: 'Новенький Іван' }]);
+  r = g.__main.getSheets()[0].rows.at(-1); console.log('district mode, manual name:', r[1], '|', r[3], r[3] === 'J020' ? '(ok)' : '(BAD)');
+  console.log('manual name added to J020 list:', st.rows.some(x => x[0] === 'J020' && x[1] === 'Новенький Іван') ? 'yes (ok)' : 'NO (bad)');
   // виправлення вже записаних рядків (меню «Виправити магазини консультантів»)
   const M = g.__main.getSheets()[0];
   M.appendRow(['21.12.2026, 10:00:00', 'Влад Сидоренко', 'Тренер А', 'J010', 'Так','Так','Так','Так','Так','Так','Так','Так']);
