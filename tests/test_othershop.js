@@ -12,15 +12,21 @@ const API = 'https://script.google.com/macros/s/AKfycbyaNBWnyb_P_KXaA_rJA7BuW8qK
   await ctx.route('https://store.test/**', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: fs.readFileSync('../web/Index.html', 'utf8') }));
   await ctx.route(API, r => { const q = JSON.parse(r.request().postData()); r.fulfill({ contentType: 'application/json', body: JSON.stringify(g.call(q.fn, q.args)) }); });
   await p.goto('https://store.test/'); await p.waitForSelector('#p_shop');
+  console.log('default mode is shop:', await p.$('#modeShop.on') ? 'yes (ok)' : 'NO (bad)');
   await p.fill('#p_shop', '10'); await p.waitForSelector('#p_code'); await p.fill('#p_code', '4821'); await p.waitForSelector('#p_name'); await p.waitForTimeout(300);
   await p.selectOption('#p_name', 'Бондар Аліна'); await p.click('button[type=submit]'); await p.waitForSelector('[data-dir]');
   // гра в магазині: поля вибору магазину немає
   await p.click('[data-dir="0"]'); await p.click('[data-game="0"]'); await p.waitForSelector('#s_seller');
   console.log('shop mode, no shop picker:', await p.$('#s_sshop') ? 'VISIBLE (bad)' : 'yes (ok)');
-  await p.click('#back'); await p.click('#back'); await p.waitForSelector('#modeDistrict');
-  await p.click('#modeDistrict'); await p.waitForSelector('#modeDistrict.on');
+  // назад на екран входу (тап по імені вгорі) → перемикач → хмаринка
+  await p.click('#who'); await p.waitForSelector('#modeDistrict');
+  await p.fill('#p_shop', '10'); await p.waitForTimeout(300);
+  await p.click('#modeDistrict'); await p.waitForSelector('#modeTip');
+  console.log('shop number kept after toggle:', await p.inputValue('#p_shop'));
+  await p.waitForTimeout(400); await p.screenshot({ path: 'shots/mode_toggle.png' });
+  await p.waitForTimeout(7200); console.log('bubble hides itself:', await p.$('#modeTip') ? 'NO (bad)' : 'yes (ok)');
+  await p.waitForSelector('#p_name'); await p.selectOption('#p_name', 'Бондар Аліна'); await p.click('button[type=submit]'); await p.waitForSelector('[data-dir]');
   console.log('header:', (await p.textContent('#who')).trim());
-  await p.screenshot({ path: 'shots/mode_toggle.png' });
   await p.click('[data-dir="0"]'); await p.click('[data-game="0"]'); await p.waitForSelector('#s_sshop');
   console.log('before shop chosen:', (await p.textContent('#handoffNote')).trim(), '| seller disabled:', await p.$eval('#s_seller', e => e.disabled));
   await p.selectOption('#s_sshop', 'J020'); await p.waitForFunction(() => [...document.querySelectorAll('#s_seller option')].some(o => o.value === 'Сидоренко Влад'));
