@@ -29,7 +29,8 @@ const API = 'https://script.google.com/macros/s/AKfycbyaNBWnyb_P_KXaA_rJA7BuW8qK
   console.log('shop number kept after toggle:', await p.inputValue('#p_shop'));
   await p.waitForTimeout(400); await p.screenshot({ path: 'shots/mode_toggle.png' });
   await p.waitForTimeout(7200); console.log('bubble hides itself:', await p.$('#modeTip') ? 'NO (bad)' : 'yes (ok)');
-  await p.waitForSelector('#p_name'); await p.selectOption('#p_name', 'Бондар Аліна'); await p.click('button[type=submit]'); await p.waitForSelector('[data-dir]');
+  console.log('district: no facilitator name field:', await p.$('#p_name') ? 'VISIBLE (bad)' : 'yes (ok)');
+  await p.click('button[type=submit]'); await p.waitForSelector('[data-dir]');
   console.log('header:', (await p.textContent('#who')).trim());
   await p.click('[data-dir="0"]'); await p.click('[data-game="0"]'); await p.waitForSelector('#s_sshop');
   console.log('before shop chosen:', (await p.textContent('#handoffNote')).trim(), '| seller disabled:', await p.$eval('#s_seller', e => e.disabled));
@@ -39,14 +40,15 @@ const API = 'https://script.google.com/macros/s/AKfycbyaNBWnyb_P_KXaA_rJA7BuW8qK
   console.log('seller list is J020:', opts.includes('Сидоренко Влад') ? 'yes (ok)' : 'NO (bad)');
   console.log('consultant box hidden:', await p.$('.cstat') ? 'VISIBLE (bad)' : 'yes (ok)');
   await p.selectOption('#s_seller', 'Сидоренко Влад'); await p.waitForTimeout(200);
-  // покупець: вручну (може бути з третього магазину)
-  await p.selectOption('#s_buyer', '__other'); await p.fill('#s_buyer', 'Іваненко Петро');
+  // покупець за бажанням: без нього кнопка «Далі» активна
+  console.log('handoff without buyer:', await p.$eval('#handoffBtn', e => e.disabled) ? 'DISABLED (bad)' : 'enabled (ok)');
   await p.click('#handoffBtn'); await p.click('[data-act=reveal]'); await p.click('[data-act=readdone]'); await p.click('[data-act=start]');
   await p.waitForSelector('.stage'); await p.click('.stage[data-k="0"]');
   console.log('survey meta:', (await p.textContent('#sf .meta')).trim());
   await p.click('#sendBtn'); await p.waitForSelector('.fbbar');
   const main = g.__main.getSheets()[0].rows.at(-1);
-  console.log('main table:', main.slice(1, 4).join(' | '), main[3] === 'J020' ? '(ok)' : '(BAD)');
+  console.log('main table:', main.slice(1, 4).join(' | '), main[3] === 'J020' && main[2] === 'Тренінг поза магазином' ? '(ok)' : '(BAD)');
+  console.log('trainer label not in staff:', st.rows.some(x => x[1] === 'Тренінг поза магазином') ? 'ADDED (bad)' : 'yes (ok)');
   const res = g.__active.getSheetByName('Результати').rows, h = res[0], last = res.at(-1);
   console.log('Результати: Магазин', last[h.indexOf('Магазин')], '| Магазин фасилітатора', last[h.indexOf('Магазин фасилітатора')], '| Консультант', last[h.indexOf('Консультант')]);
   const staff = st.rows.map(r => r.join('|'));

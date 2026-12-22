@@ -45,7 +45,7 @@ var AUTH_MAIL_DOMAIN = 'jysk.com';
 var AUTH_DAYS = 30;          // скільки днів телефон пам'ятає вхід
 var AUTH_CODE_MIN = 10;      // скільки хвилин діє код
 var AUTH_TRIES = 5;          // спроб на один код, далі блокування на 15 хв
-var AUTH_CODE_USES = 3;      // скільки телефонів можуть увійти з одного коду, поки він діє
+var AUTH_CODE_USES = 5;      // скільки телефонів можуть увійти з одного коду, поки він діє
 
 // ---------- Код адміністратора й екстрений вхід ----------
 // Код адміністратора: 4 цифри, які знаєте лише ви. Вводяться в те саме поле «Код з листа» для БУДЬ-ЯКОГО магазину,
@@ -466,7 +466,7 @@ function submitResult(p) {
     if (sShop === normShop_(p.shop)) sShop = '';
     var playShop = sShop || p.shop;
     try {
-      if (sShop) { addStaff_(p.shop, [p.facilitator]); addStaff_(sShop, [p.seller]); }
+      if (sShop) addStaff_(sShop, [p.seller]); // поза магазином: фідбекера не питаємо й нікуди не додаємо
       else addStaff_(p.shop, [p.facilitator, p.seller, p.buyer]);
     } catch (e) { console.warn('Працівники: ' + e); }
     clearConsultantCache_(playShop);
