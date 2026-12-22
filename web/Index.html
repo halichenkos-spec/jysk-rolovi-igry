@@ -807,7 +807,7 @@ function modeTip(){
   hideModeTip(true);
   var w = document.querySelector(".segwrap"); if(!w) return;
   var t = document.createElement("div"); t.className = "modetip"; t.id = "modeTip"; t.setAttribute("role", "status");
-  t.innerHTML = '<b>Тренінг у дистрикті</b>Для рольових ігор Sales&amp;Service на зустрічах дистрикту. Гра зараховується магазину працівника, який отримує фідбек.<i></i>';
+  t.innerHTML = '<b>Тренінг у дистрикті</b>Використовується для проведення рольових ігор на рівні дистрикту/країни (Sales&amp;Service, Академії та інші тренінги). Гра зараховується магазину працівника, який отримує фідбек.<i></i>';
   t.addEventListener("click", function(){ hideModeTip(); });
   w.appendChild(t);
   S.tipT = setTimeout(hideModeTip, 7000);
