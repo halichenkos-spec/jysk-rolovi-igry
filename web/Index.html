@@ -517,7 +517,7 @@ document.getElementById("who").onclick = function(){ S.history.push(S.screen); S
 function header(){
   document.querySelector("header.bar").hidden = S.screen === "profile";
   var p = store("profile");
-  document.getElementById("who").textContent = p ? (p.name + " · " + (EN ? "Demo" : p.shop) + (S.district ? " · 🏢 дистрикт" : "")) : "";
+  document.getElementById("who").textContent = p ? (p.name + " · " + (EN ? "Demo" : p.shop) + (S.district ? " · дистрикт" : "")) : "";
   document.getElementById("back").hidden = !S.history.length || S.screen === "done";
   var c = [];
   if(S.dir && S.screen !== "dirs" && S.screen !== "profile") c.push(S.dir.name);
@@ -748,8 +748,8 @@ function personField(id, label, val, req){
 function playShop(){ return S.otherShop || (store("profile") || {}).shop; }
 function modeToggle(){
   if(EN || MODE === "demo") return "";
-  return '<div class="segwrap"><div class="seg" role="group" aria-label="Де проходить гра"><button type="button" data-act="modeshop" id="modeShop" aria-pressed="'+!S.district+'"'+(S.district ? '' : ' class="on"')+'>🏬 Гра в магазині</button>'
-    + '<button type="button" data-act="modedistrict" id="modeDistrict" aria-pressed="'+!!S.district+'"'+(S.district ? ' class="on"' : '')+'>🏢 Тренінг у дистрикті</button></div></div>';
+  return '<div class="segwrap"><div class="seg" role="group" aria-label="Де проходить гра"><button type="button" data-act="modeshop" id="modeShop" aria-pressed="'+!S.district+'"'+(S.district ? '' : ' class="on"')+'>Гра в магазині</button>'
+    + '<button type="button" data-act="modedistrict" id="modeDistrict" aria-pressed="'+!!S.district+'"'+(S.district ? ' class="on"' : '')+'>Тренінг у дистрикті</button></div></div>';
 }
 /* Перемикання режиму без перемальовування екрана входу (щоб не губився введений номер магазину) */
 function setMode(on){
@@ -763,7 +763,7 @@ function modeTip(){
   hideModeTip(true);
   var w = document.querySelector(".segwrap"); if(!w) return;
   var t = document.createElement("div"); t.className = "modetip"; t.id = "modeTip"; t.setAttribute("role", "status");
-  t.innerHTML = '<b>🏢 Тренінг у дистрикті</b>Для рольових ігор Sales&amp;Service на зустрічах дистрикту. Гра зараховується магазину працівника, який отримує фідбек: його магазин оберете перед кожною грою.<i></i>';
+  t.innerHTML = '<b>Тренінг у дистрикті</b>Для рольових ігор Sales&amp;Service на зустрічах дистрикту. Гра зараховується магазину працівника, який отримує фідбек.<i></i>';
   t.addEventListener("click", function(){ hideModeTip(); });
   w.appendChild(t);
   S.tipT = setTimeout(hideModeTip, 7000);
@@ -778,7 +778,7 @@ function otherShopField(){
   var me = (store("profile") || {}).shop;
   return '<label class="f">Магазин консультанта<select class="in" id="s_sshop">'+(S.otherShop ? '' : '<option value="">Оберіть магазин</option>')
     + allShops().filter(function(c){ return c !== me; }).map(function(c){ return '<option value="'+esc(c)+'"'+(c === S.otherShop ? ' selected' : '')+'>'+esc(c)+'</option>'; }).join('')
-    + '</select></label>'+(S.otherShop ? '<p class="meta">🏢 Тренінг у дистрикті: гра зарахується магазину <b>'+esc(S.otherShop)+'</b>.</p>' : '');
+    + '</select></label>'+(S.otherShop ? '<p class="meta">Тренінг у дистрикті: гра зарахується магазину <b>'+esc(S.otherShop)+'</b>.</p>' : '');
 }
 function setOtherShop(shop){
   var me = (store("profile") || {}).shop;
