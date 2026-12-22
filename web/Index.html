@@ -69,17 +69,14 @@ h2{font-family:var(--f-display);font-weight:500;font-size:17px;margin:0;text-wra
 .card.focus{border:2px solid var(--fac);background:var(--fac-soft)}
 .card p{margin:0}
 .slide{position:relative;display:flex;height:52px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface);user-select:none;-webkit-user-select:none;touch-action:pan-y}
-.slide .lab{flex:1;display:grid;place-items:center;font:600 14px var(--f-body);color:var(--muted);text-align:center;padding:0 6px}
-.slide .knob{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;gap:6px;font:600 14px var(--f-body);box-shadow:0 2px 0 rgba(10,25,60,.25),0 4px 12px rgba(10,25,60,.18);cursor:grab;touch-action:none;transition:transform .32s cubic-bezier(.3,1.35,.5,1);padding:0 8px;text-align:center}
+.slide .lab{flex:1;display:grid;place-items:center;font:600 14px var(--f-body);color:var(--muted);text-align:center;padding:0 6px;white-space:nowrap}
+.slide .knob{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font:600 14px var(--f-body);box-shadow:0 2px 0 rgba(10,25,60,.25),0 4px 12px rgba(10,25,60,.18);cursor:grab;touch-action:none;transition:transform .32s cubic-bezier(.3,1.35,.5,1);padding:0 8px;text-align:center}
 .slide.on .knob{transform:translateX(100%)}
 .slide.drag .knob{transition:none;cursor:grabbing}
-.slide .knob .ar{opacity:.75;font-size:16px;letter-spacing:-2px;animation:arr 1.6s ease-in-out infinite}
-.slide.on .knob .ar{animation-name:arrl}
+@media (max-width:350px){.slide .lab,.slide .knob{font-size:13px}.slide .knob{padding:0 4px}}
 .slide .knob:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .slide.nudge .knob{animation:nudge .45s ease}
 .slide.on.nudge .knob{animation:nudgel .45s ease}
-@keyframes arr{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
-@keyframes arrl{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}
 @keyframes nudge{30%{transform:translateX(18px)}60%{transform:translateX(-3px)}}
 @keyframes nudgel{0%,100%{transform:translateX(100%)}30%{transform:translateX(calc(100% - 18px))}60%{transform:translateX(calc(100% + 3px))}}
 .segwrap{position:relative}
@@ -527,7 +524,7 @@ document.getElementById("who").onclick = function(){ S.history.push(S.screen); S
 function header(){
   document.querySelector("header.bar").hidden = S.screen === "profile";
   var p = store("profile");
-  document.getElementById("who").textContent = p ? (p.name + " · " + (EN ? "Demo" : p.shop) + (S.district ? " · дистрикт" : "")) : "";
+  document.getElementById("who").textContent = p ? (p.name + " · " + (EN ? "Demo" : p.shop) + (S.district ? " · поза магазином" : "")) : "";
   document.getElementById("back").hidden = !S.history.length || S.screen === "done";
   var c = [];
   if(S.dir && S.screen !== "dirs" && S.screen !== "profile") c.push(S.dir.name);
@@ -758,10 +755,10 @@ function personField(id, label, val, req){
 function playShop(){ return S.otherShop || (store("profile") || {}).shop; }
 function modeToggle(){
   if(EN || MODE === "demo") return "";
-  return '<div class="segwrap"><div class="slide'+(S.district ? ' on' : '')+'" id="modeSlide"><span class="lab">Гра в магазині</span><span class="lab">Тренінг у дистрикті</span>'
-    + '<div class="knob" id="modeKnob" role="switch" tabindex="0" aria-label="Тренінг у дистрикті: протягніть, щоб перемкнути" aria-checked="'+!!S.district+'">'+knobInner(!!S.district)+'</div></div></div>';
+  return '<div class="segwrap"><div class="slide'+(S.district ? ' on' : '')+'" id="modeSlide"><span class="lab">Гра в магазині</span><span class="lab">Поза магазином</span>'
+    + '<div class="knob" id="modeKnob" role="switch" tabindex="0" aria-label="Тренінг поза магазином: протягніть, щоб перемкнути" aria-checked="'+!!S.district+'">'+knobInner(!!S.district)+'</div></div></div>';
 }
-function knobInner(on){ return on ? '<span class="ar">‹‹</span><span>Тренінг у дистрикті</span>' : '<span>Гра в магазині</span><span class="ar">››</span>'; }
+function knobInner(on){ return on ? 'Поза магазином' : 'Гра в магазині'; }
 /* Повзунок режиму: перемикається лише протягуванням (палець або мишка), тап лише «смикає» кружечок як підказку */
 (function(){
   var d = null;
@@ -807,7 +804,7 @@ function modeTip(){
   hideModeTip(true);
   var w = document.querySelector(".segwrap"); if(!w) return;
   var t = document.createElement("div"); t.className = "modetip"; t.id = "modeTip"; t.setAttribute("role", "status");
-  t.innerHTML = '<b>Тренінг у дистрикті</b>Використовується для проведення рольових ігор на рівні дистрикту/країни (Sales&amp;Service, Академії та інші тренінги). Гра зараховується магазину працівника, який отримує фідбек.<i></i>';
+  t.innerHTML = '<b>Тренінг поза магазином</b>Використовується для проведення рольових ігор на рівні дистрикту/країни (Sales&amp;Service, Академії та інші тренінги). Гра зараховується магазину працівника, який отримує фідбек.<i></i>';
   t.addEventListener("click", function(){ hideModeTip(); });
   w.appendChild(t);
   S.tipT = setTimeout(hideModeTip, 7000);
@@ -822,7 +819,7 @@ function otherShopField(){
   var me = (store("profile") || {}).shop;
   return '<label class="f">Магазин консультанта<select class="in" id="s_sshop">'+(S.otherShop ? '' : '<option value="">Оберіть магазин</option>')
     + allShops().filter(function(c){ return c !== me; }).map(function(c){ return '<option value="'+esc(c)+'"'+(c === S.otherShop ? ' selected' : '')+'>'+esc(c)+'</option>'; }).join('')
-    + '</select></label>'+(S.otherShop ? '<p class="meta">Тренінг у дистрикті: гра зарахується магазину <b>'+esc(S.otherShop)+'</b>.</p>' : '');
+    + '</select></label>'+(S.otherShop ? '<p class="meta">Тренінг поза магазином: гра зарахується магазину <b>'+esc(S.otherShop)+'</b>.</p>' : '');
 }
 function setOtherShop(shop){
   var me = (store("profile") || {}).shop;
