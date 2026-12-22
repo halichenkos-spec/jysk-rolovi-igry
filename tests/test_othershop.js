@@ -12,16 +12,20 @@ const API = 'https://script.google.com/macros/s/AKfycbyaNBWnyb_P_KXaA_rJA7BuW8qK
   await ctx.route('https://store.test/**', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: fs.readFileSync('../web/Index.html', 'utf8') }));
   await ctx.route(API, r => { const q = JSON.parse(r.request().postData()); r.fulfill({ contentType: 'application/json', body: JSON.stringify(g.call(q.fn, q.args)) }); });
   await p.goto('https://store.test/'); await p.waitForSelector('#p_shop');
-  console.log('default mode is shop:', await p.$('#modeShop.on') ? 'yes (ok)' : 'NO (bad)');
+  console.log('default mode is shop:', await p.$('#modeSlide.on') ? 'NO (bad)' : 'yes (ok)');
   await p.fill('#p_shop', '10'); await p.waitForSelector('#p_code'); await p.fill('#p_code', '4821'); await p.waitForSelector('#p_name'); await p.waitForTimeout(300);
   await p.selectOption('#p_name', 'Бондар Аліна'); await p.click('button[type=submit]'); await p.waitForSelector('[data-dir]');
   // гра в магазині: поля вибору магазину немає
   await p.click('[data-dir="0"]'); await p.click('[data-game="0"]'); await p.waitForSelector('#s_seller');
   console.log('shop mode, no shop picker:', await p.$('#s_sshop') ? 'VISIBLE (bad)' : 'yes (ok)');
   // назад на екран входу (тап по імені вгорі) → перемикач → хмаринка
-  await p.click('#who'); await p.waitForSelector('#modeDistrict');
+  await p.click('#who'); await p.waitForSelector('#modeKnob');
   await p.fill('#p_shop', '10'); await p.waitForTimeout(300);
-  await p.click('#modeDistrict'); await p.waitForSelector('#modeTip');
+  let kb = await (await p.$('#modeKnob')).boundingBox(); await p.mouse.click(kb.x + kb.width / 2, kb.y + kb.height / 2); await p.waitForTimeout(200);
+  console.log('tap does not switch:', await p.$('#modeSlide.on') ? 'SWITCHED (bad)' : 'yes (ok)');
+  const sw = (await (await p.$('#modeSlide')).boundingBox()).width;
+  await p.mouse.move(kb.x + kb.width / 2, kb.y + kb.height / 2); await p.mouse.down(); await p.mouse.move(kb.x + kb.width / 2 + sw * 0.7, kb.y + kb.height / 2, { steps: 10 }); await p.mouse.up();
+  await p.waitForSelector('#modeTip'); console.log('drag switches:', await p.$('#modeSlide.on') ? 'yes (ok)' : 'NO (bad)');
   console.log('shop number kept after toggle:', await p.inputValue('#p_shop'));
   await p.waitForTimeout(400); await p.screenshot({ path: 'shots/mode_toggle.png' });
   await p.waitForTimeout(7200); console.log('bubble hides itself:', await p.$('#modeTip') ? 'NO (bad)' : 'yes (ok)');
