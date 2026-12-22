@@ -243,6 +243,39 @@ function getStaff(shop, token) {
   return x ? x.names : [];
 }
 
+/**
+ * Працівники ІНШОГО магазину для гри з консультантом не зі свого магазину (наприклад, на зустрічі в дистрикті).
+ * Потрібен вхід у свій магазин; список іншого магазину лише для вибору імені.
+ */
+function getStaffFor(shop, token, other) {
+  shop = normShop_(shop);
+  checkAuth_(shop, token);
+  if (shop === DEMO_SHOP) return demoStaff_();
+  other = normShop_(other);
+  var x = (configFull_().staff || []).filter(function (s) { return s.shop === other; })[0];
+  return x ? x.names : [];
+}
+
+/** Ключі імені для порівняння: «прізвище|перша літера імені» в обох порядках, без різниці е/є, і/ї/и, апострофів. */
+function nameKeys_(n) {
+  var fold = function (w) { w = String(w || '').toLowerCase(); [['є','е'],['э','е'],['ё','е'],['ї','и'],['і','и'],['ы','и'],["'",''],['’',''],['ʼ','']].forEach(function (r) { w = w.split(r[0]).join(r[1]); }); return w; };
+  var w = String(n || '').replace(/\s+/g, ' ').trim().split(' '); if (w.length < 2) return [];
+  return [fold(w[0]) + '|' + fold(w[1])[0], fold(w[1]) + '|' + fold(w[0])[0]];
+}
+/** Магазин працівника за ім'ям: null, якщо він є у своєму магазині, ніде не знайдений або знайдений у кількох. */
+function findStaffShop_(name, ownShop) {
+  var keys = nameKeys_(name); if (!keys.length) return null;
+  var own = normShop_(ownShop), hits = {}, n = 0, first = null;
+  (configFull_().staff || []).forEach(function (s) {
+    s.names.forEach(function (x) {
+      var k = nameKeys_(x)[0]; if (!k || keys.indexOf(k) < 0) return;
+      if (s.shop === own) { n = -1e9; return; }
+      if (!hits[s.shop]) { hits[s.shop] = x; n++; if (!first) first = { shop: s.shop, name: x }; }
+    });
+  });
+  return n === 1 ? first : null;
+}
+
 /** Повні налаштування з таблиці (з працівниками), кеш 5 хв. Лише для сервера. */
 function configFull_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -360,8 +393,18 @@ function submitResult(p) {
   lock.waitLock(20000);
   try {
     // Нема доступу до загальної таблиці — не страшно: результат усе одно ляже в «Результати».
-    try { addStaff_(p.shop, [p.facilitator, p.seller, p.buyer]); } catch (e) { console.warn('Працівники: ' + e); }
-    clearConsultantCache_(p.shop);
+    // Консультант з іншого магазину: гра зараховується магазину консультанта, фасилітатор лишається у своєму
+    var sShop = p.sellerShop ? normShop_(p.sellerShop) : '';
+    if (sShop === normShop_(p.shop)) sShop = '';
+    // Ім'я вписане вручну і його немає у своєму магазині: шукаємо в списках усіх магазинів.
+    // Знайшли рівно в одному → гра йде туди, ім'я пишемо як у списку («Влад Бойко» → «Бойко Влад»).
+    if (!sShop) { try { var f = findStaffShop_(p.seller, p.shop); if (f) { sShop = f.shop; p.seller = f.name; p.sellerShop = f.shop; } } catch (e) { console.warn('Пошук магазину: ' + e); } }
+    var playShop = sShop || p.shop;
+    try {
+      if (sShop) { addStaff_(p.shop, [p.facilitator]); addStaff_(sShop, [p.seller]); }
+      else addStaff_(p.shop, [p.facilitator, p.seller, p.buyer]);
+    } catch (e) { console.warn('Працівники: ' + e); }
+    clearConsultantCache_(playShop);
     if (MAIN_SPREADSHEET_ID) { try { appendToMain_(p); } catch (e) { console.warn('Загальна таблиця недоступна: ' + e); } }
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sh = ss.getSheetByName(SHEET_RESULTS) || ss.insertSheet(SHEET_RESULTS);
@@ -371,6 +414,7 @@ function submitResult(p) {
     (p.answers || []).forEach(function (a) { if (header.indexOf(a.q) < 0) header.push(a.q); });
     var kind = tokenKind_(p.token);
     if (kind && header.indexOf('Вхід') < 0) header.push('Вхід');
+    if (sShop && header.indexOf('Магазин фасилітатора') < 0) header.push('Магазин фасилітатора');
     sh.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
     sh.setFrozenRows(1);
 
@@ -382,7 +426,8 @@ function submitResult(p) {
     var put = function (name, v) { var i = header.indexOf(name); if (i > -1) row[i] = v; };
     put('Дата', Utilities.formatDate(now, tz, 'dd.MM.yyyy'));
     put('Час', Utilities.formatDate(now, tz, 'HH:mm'));
-    put('Магазин', p.shop); put('Фасилітатор', p.facilitator);
+    put('Магазин', playShop); put('Фасилітатор', p.facilitator);
+    if (sShop) put('Магазин фасилітатора', p.shop);
     put('Консультант', p.seller); put('Покупець', p.buyer);
     put('Напрямок', p.direction); put('№ гри', p.gameNo); put('Гра', p.game);
     put('Хвилин план', p.planMin); put('Хвилин факт', p.factMin);
@@ -398,7 +443,7 @@ function submitResult(p) {
 }
 
 /** Запити від сайту на Netlify: POST {fn, args} → {ok, data}. Дозволені лише ці функції. */
-var API_FUNCS = { getConfig: getConfig, getStaff: getStaff, getPlayed: getPlayed, submitResult: submitResult, getConsultantStats: getConsultantStats, requestCode: requestCode, verifyCode: verifyCode, demoRequestCode: demoRequestCode, demoVerifyCode: demoVerifyCode, demoTicket: demoTicket, demoRedeem: demoRedeem, emergencyLogin: emergencyLogin };
+var API_FUNCS = { getConfig: getConfig, getStaff: getStaff, getStaffFor: getStaffFor, getPlayed: getPlayed, submitResult: submitResult, getConsultantStats: getConsultantStats, requestCode: requestCode, verifyCode: verifyCode, demoRequestCode: demoRequestCode, demoVerifyCode: demoVerifyCode, demoTicket: demoTicket, demoRedeem: demoRedeem, emergencyLogin: emergencyLogin };
 function doPost(e) {
   try {
     var q = JSON.parse(e.postData.contents), f = API_FUNCS[q.fn];
@@ -527,7 +572,7 @@ function appendToMain_(p) {
   var ss = SpreadsheetApp.openById(MAIN_SPREADSHEET_ID);
   var sh = ss.getSheets().filter(function (x) { return x.getSheetId() === MAIN_SHEET_GID; })[0] || ss.getSheets()[0];
   var when = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'dd.MM.yyyy, HH:mm:ss');
-  var shop = String(p.shop || '').split(/[\s·]+/)[0]; // «J039 · Київ…» → «J039»
+  var shop = String(p.sellerShop || p.shop || '').split(/[\s·]+/)[0]; // «J039 · Київ…» → «J039»; консультант з іншого магазину → його магазин
   var stages = (p.stages || []).slice(0, 8);
   while (stages.length < 8) stages.push('');
   sh.appendRow([when, p.seller, p.facilitator, shop].concat(stages));
